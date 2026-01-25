@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>SlimeSignals Viewer</title>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+
+    <div id="ui">
+      <div class="card">
+        <div class="row">
+          <div class="pill" id="latest">Loading…</div>
+          <div class="status" id="status">…</div>
+        </div>
+
+        <div class="row row2">
+          <label class="lbl">Generation</label>
+          <input id="gen" type="range" min="1" max="1" step="1" value="1" />
+          <div class="pill" id="genLabel">#1</div>
+        </div>
+
+        <div class="row row3">
+          <label class="lbl">Speed</label>
+          <input id="speed" type="range" min="0.2" max="2.5" step="0.05" value="1" />
+          <button id="play">Play</button>
+        </div>
+
+        <div class="tiny">Tip: drag “Generation”, then hit Play.</div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

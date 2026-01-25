@@ -1,0 +1,18 @@
+services:
+  backend:
+    image: bibits-backend:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - /opt/bibits/data:/data
+    ports:
+      - "8000:8000"
+
+  viewer:
+    image: bibits-viewer:latest
+    restart: unless-stopped
+    environment:
+      - VITE_BACKEND_HTTP_URL=${VITE_BACKEND_HTTP_URL}
+      - VITE_BACKEND_WS_URL=${VITE_BACKEND_WS_URL}
+    ports:
+      - "8080:80"

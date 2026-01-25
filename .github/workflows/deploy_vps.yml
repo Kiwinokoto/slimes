@@ -1,0 +1,51 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images
+        run: |
+          docker build -t bibits-backend:latest -f backend/Dockerfile .
+          docker build -t bibits-viewer:latest -f viewer/Dockerfile .
+
+      - name: Save images
+        run: |
+          docker save bibits-backend:latest | gzip > bibits-backend.tar.gz
+          docker save bibits-viewer:latest | gzip > bibits-viewer.tar.gz
+
+      - name: Copy to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          source: "bibits-backend.tar.gz,bibits-viewer.tar.gz,docker-compose.prod.yml,.env.example"
+          target: "/opt/bibits"
+
+      - name: Load & restart on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            set -e
+            mkdir -p /opt/bibits /opt/bibits/data
+            cd /opt/bibits
+            if [ ! -f .env ]; then
+              cp .env.example .env
+              echo "EDIT /opt/bibits/.env (placeholders) before production use."
+            fi
+            gunzip -c bibits-backend.tar.gz | docker load
+            gunzip -c bibits-viewer.tar.gz | docker load
+            docker compose -f docker-compose.prod.yml up -d
+            docker image prune -f
