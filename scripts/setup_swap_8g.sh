@@ -4,7 +4,7 @@ set -euo pipefail
 # Creates/ensures an 8G swapfile at /swapfile (Ubuntu/Mint friendly).
 # Requires root (run via sudo).
 
-TARGET_GB=8
+TARGET_GB=5
 SWAPFILE="/swapfile"
 
 echo "[swap] Ensuring ${TARGET_GB}G swap at ${SWAPFILE}"
